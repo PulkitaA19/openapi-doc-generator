@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Doc Generator & Telemetry</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <span class="logo-dot"></span>
+        <h1>API Spec & Doc Studio</h1>
+        <span class="badge">AST + Groq LLM</span>
+    </div>
+    <div class="status-container" id="system-status">
+        <span class="status-indicator"></span>
+        <span class="status-text">Checking API...</span>
+    </div>
+</header>
+
+<main class="dashboard">
+    <!-- Left Workspace: Input -->
+    <section class="panel input-panel">
+        <div class="panel-header">
+            <h2>Input Source</h2>
+            <div class="mode-toggles">
+                <button class="toggle-btn active" id="btn-mode-file">File Upload</button>
+                <button class="toggle-btn" id="btn-mode-raw">Raw Python Code</button>
+            </div>
+        </div>
+
+        <!-- File Upload Mode -->
+        <div class="mode-container" id="file-upload-mode">
+            <div class="drop-zone" id="drop-zone">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <p>Drag & drop your FastAPI <code>.py</code> file here</p>
+                <span>or click to browse</span>
+                <input type="file" id="file-input" accept=".py" />
+            </div>
+            <div class="selected-file" id="selected-file-label" style="display: none;"></div>
+        </div>
+
+        <!-- Raw Code Editor Mode -->
+        <div class="mode-container" id="raw-code-mode" style="display: none;">
+            <textarea id="raw-code-input" placeholder="from fastapi import FastAPI...&#10;app = FastAPI()&#10;&#10;@app.get('/items')&#10;def get_items():&#10;    return []"></textarea>
+        </div>
+
+        <button class="primary-btn" id="generate-btn">
+            <span>Generate OpenAPI & Docs</span>
+        </button>
+    </section>
+
+    <!-- Right Workspace: Output & Telemetry -->
+    <section class="panel output-panel">
+        <div class="panel-header">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="openapi">OpenAPI 3.0 (JSON)</button>
+                <button class="tab-btn" data-tab="markdown">API Docs (Markdown)</button>
+                <button class="tab-btn" data-tab="telemetry">Live Telemetry</button>
+            </div>
+            <button class="secondary-btn" id="copy-btn">Copy Output</button>
+        </div>
+
+        <div class="tab-content" id="tab-openapi">
+            <pre><code id="openapi-preview">// Generated OpenAPI 3.0 JSON specification will appear here...</code></pre>
+        </div>
+
+        <div class="tab-content" id="tab-markdown" style="display: none;">
+            <pre><code id="markdown-preview"># Generated Developer Markdown will appear here...</code></pre>
+        </div>
+
+        <div class="tab-content" id="tab-telemetry" style="display: none;">
+            <div class="telemetry-grid">
+                <div class="metric-card">
+                    <span class="metric-label">Inference Latency</span>
+                    <span class="metric-value" id="metric-latency">0 ms</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Total Tokens</span>
+                    <span class="metric-value" id="metric-tokens">0</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Schema Validation</span>
+                    <span class="metric-value" id="metric-validation">Pending</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Observability Sink</span>
+                    <span class="metric-value highlight">MLflow SQLite</span>
+                </div>
+            </div>
+            <p class="telemetry-hint">
+                Telemetry is automatically recorded to your local MLflow server. Launch <code>mlflow ui --port 5000</code> to inspect historical distribution graphs.
+            </p>
+        </div>
+    </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
